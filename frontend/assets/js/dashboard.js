@@ -24,7 +24,7 @@ const companyLogoEl = document.getElementById("companyLogo");
 const companyNameEl = document.getElementById("companyName");
 const companyDescriptionEl = document.getElementById("companyDescription");
 
-// The welcome card shows the business using Eysto; Eysto's own branding is the fallback.
+// The welcome card shows the business using the app; the app's own branding is the fallback.
 async function loadCompany() {
   const response = await apiFetch("/company");
   if (!response.ok) return;

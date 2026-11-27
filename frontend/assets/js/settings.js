@@ -45,7 +45,7 @@ const companyLogoPreview = $("companyLogoPreview");
 const removeLogoButton = $("removeLogoButton");
 const saveCompanyButton = $("saveCompanyButton");
 
-// null = no logo (Eysto's is shown instead); a data URL = the business logo.
+// null = no logo (the app logo is shown instead); a data URL = the business logo.
 let companyLogo = null;
 
 function showLogo() {
