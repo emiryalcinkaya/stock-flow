@@ -39,4 +39,4 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 
 @app.get("/", include_in_schema=False)
 def root():
-    return {"message": "Eysto API running", "docs": "/docs"}
+    return {"message": "Stock Flow API running", "docs": "/docs"}
