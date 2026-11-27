@@ -78,15 +78,22 @@ stock-flow/
 
 ### Option A – Docker (everything)
 
+The quickest way to try the app. Only Docker is needed.
+
 ```bash
-cp .env.example .env          # then set a strong secret_key
-docker compose --profile full up --build
+git clone https://github.com/emiryalcinkaya/stock-flow.git
+cd stock-flow
+docker compose up --build
 ```
 
 - Frontend: http://localhost:8080
 - API docs: http://localhost:8000/docs
 
-Migrations and the demo users are applied automatically on startup.
+On the first start the database is migrated, the demo users are created and a fictional shop is filled with mock data (products, suppliers, two warehouses and two months of stock movements), so every page has something to show. Sign in with the demo accounts below.
+
+To start with an empty database instead, run `SEED_DEMO_DATA=false docker compose up --build`. To wipe everything and start over, run `docker compose down -v`.
+
+> The Compose file uses a fixed local secret key so it runs without a `.env` file. Set your own `secret_key` in `.env` before using it anywhere other than your own machine.
 
 ### Option B – Local development
 
