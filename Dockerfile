@@ -18,5 +18,6 @@ USER stockflow
 
 EXPOSE 8000
 
-# Apply migrations, seed roles/demo users (idempotent), then start the API.
-CMD ["sh", "-c", "alembic upgrade head && python -m app.db.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+# Apply migrations, seed roles/demo users (idempotent), add mock data to an
+# empty database when SEED_DEMO_DATA=true, then start the API.
+CMD ["sh", "-c", "alembic upgrade head && python -m app.db.seed && { [ \"$SEED_DEMO_DATA\" != true ] || python -m app.db.seed_demo; } && uvicorn app.main:app --host 0.0.0.0 --port 8000"]

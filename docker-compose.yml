@@ -28,6 +28,7 @@ services:
       database_url: postgresql+psycopg2://${POSTGRES_USER:-stockflow_user}:${POSTGRES_PASSWORD:-stockflow_password}@db:5432/${POSTGRES_DB:-stockflow_db}
       # A fixed key is fine for trying the app locally; set your own in .env for anything else.
       secret_key: ${secret_key:-local-demo-secret-key-change-me-before-real-use}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
       cors_origins: http://localhost:8080,http://127.0.0.1:8080
     ports:
       - "8000:8000"
