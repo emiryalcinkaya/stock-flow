@@ -31,7 +31,7 @@ def main() -> None:
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 5500
     handler = partial(NoCacheHandler, directory=str(FRONTEND))
     with ThreadingHTTPServer(("127.0.0.1", port), handler) as server:
-        print(f"Eysto frontend: http://localhost:{port}  (Ctrl+C to stop)")
+        print(f"Stock Flow frontend: http://localhost:{port}  (Ctrl+C to stop)")
         try:
             server.serve_forever()
         except KeyboardInterrupt:
