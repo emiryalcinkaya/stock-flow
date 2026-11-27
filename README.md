@@ -1,17 +1,17 @@
-# Eysto
+# Stock Flow
 
 [![CI](https://github.com/emiryalcinkaya/stock-flow/actions/workflows/ci.yml/badge.svg)](https://github.com/emiryalcinkaya/stock-flow/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.136-009688)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791)
 
-Eysto is a full-stack inventory and sales management system. It simulates how real-world stock and sales operations should behave: consistent, auditable and safe under concurrent use.
+Stock Flow is a full-stack inventory and sales management system. It simulates how real-world stock and sales operations should behave: consistent, auditable and safe under concurrent use.
 
 Instead of a plain CRUD app, the project focuses on **how data should behave in a real system**.
 
 ## Features
 
-Eysto is a general-purpose stock tracking system: it fits a hardware store, a food warehouse or an online shop alike. Features that only some businesses need stay out of the way until they are used.
+Stock Flow is a general-purpose stock tracking system: it fits a hardware store, a food warehouse or an online shop alike. Features that only some businesses need stay out of the way until they are used.
 
 - **Products** – create, edit, search, archive and restore products with unique barcodes / SKUs
 - **Categories** – group products and filter by category
@@ -54,7 +54,7 @@ Eysto is a general-purpose stock tracking system: it fits a hardware store, a fo
 ## Project structure
 
 ```
-eysto/
+stock-flow/
 ├── app/
 │   ├── api/
 │   │   ├── deps.py              # auth & role dependencies
