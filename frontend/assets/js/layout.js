@@ -37,7 +37,7 @@ export function renderSidebar(user) {
     <div class="brand">
       <img src="assets/images/logo.svg" alt="" class="brand-logo" />
       <div>
-        <div class="brand-title">Eysto</div>
+        <div class="brand-title">Stock Flow</div>
       </div>
       <button type="button" class="sidebar-toggle"></button>
       <button type="button" class="mobile-menu-toggle" aria-expanded="false"></button>
