@@ -11,7 +11,7 @@ logging.basicConfig(
     level=settings.log_level.upper(),
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
 )
-logger = logging.getLogger("eysto")
+logger = logging.getLogger("stockflow")
 
 app = FastAPI(
     title=settings.app_name,
