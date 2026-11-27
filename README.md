@@ -141,7 +141,7 @@ All settings are read from environment variables or `.env` (see [`.env.example`]
 | `low_stock_threshold` | `5` | Default minimum stock for products without their own |
 | `login_max_attempts` / `login_lockout_seconds` | `5` / `300` | Failed-login rate limit |
 
-The frontend calls `http://127.0.0.1:8000/api/v1` by default. To change it, define `window.EYSTO_API_URL` before the page scripts load.
+The frontend calls `http://127.0.0.1:8000/api/v1` by default. To change it, define `window.STOCKFLOW_API_URL` before the page scripts load.
 
 ## API overview
 
