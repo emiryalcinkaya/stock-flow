@@ -1,7 +1,8 @@
-from typing import List
+import json
+from typing import Annotated, List
 
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -11,7 +12,9 @@ class Settings(BaseSettings):
     algorithm: str = Field(default="HS256", alias="algorithm")
     access_token_expire_minutes: int = Field(default=60, alias="access_token_expire_minutes")
 
-    cors_origins: List[str] = Field(
+    # NoDecode lets the validator below split a plain comma separated value
+    # instead of pydantic-settings trying to parse it as JSON first.
+    cors_origins: Annotated[List[str], NoDecode] = Field(
         default=[
             "http://localhost:5500",
             "http://127.0.0.1:5500",
@@ -37,7 +40,9 @@ class Settings(BaseSettings):
     @classmethod
     def split_cors_origins(cls, value):
         # Allows a comma separated string in .env: cors_origins=http://a,http://b
-        if isinstance(value, str) and not value.strip().startswith("["):
+        if isinstance(value, str):
+            if value.strip().startswith("["):
+                return json.loads(value)
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
 
