@@ -66,7 +66,7 @@ export function applyTranslations(root = document) {
   if (root === document) {
     document.documentElement.lang = getLanguage();
     const titleKey = document.body.dataset.titleKey;
-    if (titleKey) document.title = `${t(titleKey)} · Eysto`;
+    if (titleKey) document.title = `${t(titleKey)} · Stock Flow`;
   }
 }
 
