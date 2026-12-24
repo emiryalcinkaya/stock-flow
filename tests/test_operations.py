@@ -143,17 +143,17 @@ def test_stock_count_corrects_stock(client, admin_headers, cashier_headers, make
     )
     assert bad.status_code == 400
 
-    # Stock moves while counting: completion compares against the quantity at that moment.
+    # Stock that moves after a product was counted is not undone by completing the count.
     client.post(f"{API}/products/{bolts['id']}/decrease-stock", json={"quantity": 5}, headers=admin_headers)
 
     assert client.post(f"{API}/stock-counts/{count['id']}/complete", headers=cashier_headers).status_code == 403
     done = client.post(f"{API}/stock-counts/{count['id']}/complete", headers=admin_headers).json()
     assert done["status"] == "completed"
     differences = {line["product_name"]: line["difference"] for line in done["lines"]}
-    assert differences == {"Apples": -1.5, "Bolts": 7, "Untouched": None}
+    assert differences == {"Apples": -1.5, "Bolts": 2, "Untouched": None}
 
     assert _level(client, admin_headers, apples["id"]) == {"Main Warehouse": 8.5}
-    assert _level(client, admin_headers, bolts["id"]) == {"Main Warehouse": 52}
+    assert _level(client, admin_headers, bolts["id"]) == {"Main Warehouse": 47}
     assert _level(client, admin_headers, untouched["id"]) == {"Main Warehouse": 7}
 
     movement = client.get(f"{API}/products/{bolts['id']}/movements", headers=admin_headers).json()[0]
@@ -162,6 +162,72 @@ def test_stock_count_corrects_stock(client, admin_headers, cashier_headers, make
     # Closed counts can't be edited.
     closed = client.patch(f"{API}/stock-counts/{count['id']}", json={"lines": []}, headers=admin_headers)
     assert closed.status_code == 400
+
+
+def _count(client, headers, count_id, product_id, quantity):
+    response = client.patch(
+        f"{API}/stock-counts/{count_id}",
+        json={"lines": [{"product_id": product_id, "counted_quantity": quantity}]},
+        headers=headers,
+    )
+    assert response.status_code == 200, response.text
+    return response.json()["lines"][0]
+
+
+def _sell(client, headers, product_id, quantity):
+    items = [{"product_id": product_id, "quantity": quantity}]
+    assert client.post(f"{API}/sales/", json={"items": items}, headers=headers).status_code == 201
+
+
+def _complete(client, headers, count_id):
+    response = client.post(f"{API}/stock-counts/{count_id}/complete", headers=headers)
+    assert response.status_code == 200, response.text
+    return response.json()["lines"][0]
+
+
+def test_sale_after_counting_is_not_undone(client, admin_headers, make_product):
+    product = make_product(stock=10)
+    count = client.post(f"{API}/stock-counts", json={}, headers=admin_headers).json()
+
+    _count(client, admin_headers, count["id"], product["id"], 10)
+    _sell(client, admin_headers, product["id"], 2)
+
+    assert _complete(client, admin_headers, count["id"])["difference"] == 0
+    assert _level(client, admin_headers, product["id"]) == {"Main Warehouse": 8}
+
+
+def test_sale_before_counting_is_part_of_the_count(client, admin_headers, make_product):
+    product = make_product(stock=10)
+    count = client.post(f"{API}/stock-counts", json={}, headers=admin_headers).json()
+
+    _sell(client, admin_headers, product["id"], 2)
+    assert _count(client, admin_headers, count["id"], product["id"], 7)["system_quantity"] == 8
+
+    assert _complete(client, admin_headers, count["id"])["difference"] == -1
+    assert _level(client, admin_headers, product["id"]) == {"Main Warehouse": 7}
+
+
+def test_recounting_uses_the_latest_system_quantity(client, admin_headers, make_product):
+    product = make_product(stock=10)
+    count = client.post(f"{API}/stock-counts", json={}, headers=admin_headers).json()
+
+    _count(client, admin_headers, count["id"], product["id"], 9)
+    _sell(client, admin_headers, product["id"], 1)
+    _count(client, admin_headers, count["id"], product["id"], 9)
+
+    assert _complete(client, admin_headers, count["id"])["difference"] == 0
+    assert _level(client, admin_headers, product["id"]) == {"Main Warehouse": 9}
+
+
+def test_count_correction_never_goes_below_zero(client, admin_headers, make_product):
+    product = make_product(stock=10)
+    count = client.post(f"{API}/stock-counts", json={}, headers=admin_headers).json()
+
+    _count(client, admin_headers, count["id"], product["id"], 1)
+    _sell(client, admin_headers, product["id"], 4)
+
+    assert _complete(client, admin_headers, count["id"])["difference"] == -6
+    assert _level(client, admin_headers, product["id"]) == {"Main Warehouse": 0}
 
 
 def test_stock_count_by_category_and_cancel(client, admin_headers, make_product):
