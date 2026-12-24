@@ -45,6 +45,10 @@ def get_current_user(
     if not user.is_active:
         raise _unauthorized("User is inactive")
 
+    # Raised by a password change. Tokens from before this claim existed are refused too.
+    if payload.get("ver") != user.token_version:
+        raise _unauthorized("Session has ended")
+
     return user
 
 

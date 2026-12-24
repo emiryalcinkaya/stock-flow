@@ -26,7 +26,7 @@ Stock Flow is a general-purpose stock tracking system: it fits a hardware store,
 - **Snapshots** – each stock-out line stores the product name, barcode, unit, price and cost at that moment, so later changes never rewrite past reports
 - **Cancellation** – admins can cancel a stock out; items go back to the same warehouse
 - **Audit log** – every stock change is recorded with warehouse, user and note, and shown as a per-product history
-- **Users & roles** – admins add users, change roles, reset passwords and deactivate accounts; staff record stock outs, enter counts and view stock; everyone can change their own password
+- **Users & roles** – admins add users, change roles, reset passwords and deactivate accounts; staff record stock outs, enter counts and view stock; everyone can change their own password, which signs out their other devices
 - **Reports** – monthly stock in/out, sales revenue, estimated gross profit, most moved products, slow movers, stock value per warehouse and purchases per supplier
 - **CSV import & export** – Excel-compatible (including `;` separators and decimal commas used by Turkish and German Excel); imports are previewed first and saved all-or-nothing
 - **Languages & currencies** – English, Turkish and German interface; prices shown in TRY, USD or EUR

@@ -142,5 +142,7 @@ def reset_password(
         raise HTTPException(status_code=404, detail="User not found")
 
     user.hashed_password = hash_password(data.new_password)
+    # Ends every session that was opened with the old password.
+    user.token_version = User.token_version + 1
     db.commit()
     return {"message": "Password updated"}

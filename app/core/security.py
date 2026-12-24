@@ -24,10 +24,12 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
         return False
 
 
-def create_access_token(subject: str) -> str:
+def create_access_token(subject: str, token_version: int) -> str:
+    """A signed token. It stops working once the user's token_version is raised."""
     now = datetime.now(timezone.utc)
     payload = {
         "sub": subject,
+        "ver": token_version,
         "iat": now,
         "exp": now + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     }

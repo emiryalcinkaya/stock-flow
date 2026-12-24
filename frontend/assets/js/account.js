@@ -1,4 +1,4 @@
-import { apiFetch, readJson } from "./config.js?v=9";
+import { apiFetch, readJson, setToken } from "./config.js?v=9";
 import { initProtectedPage, languageOptions } from "./auth.js?v=9";
 import { setLanguage, t } from "./i18n.js?v=9";
 import { getErrorMessage, setButtonLoading, showToast } from "./ui.js?v=9";
@@ -40,6 +40,8 @@ if (user) {
         showToast(getErrorMessage(data, t("common.requestFailed")), "error");
         return;
       }
+      // Every older token has ended, so carry on with the new one.
+      setToken(data.access_token);
       showToast(t("account.passwordChanged"), "success");
       $("passwordForm").reset();
     } finally {
