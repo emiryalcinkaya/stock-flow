@@ -23,7 +23,7 @@ Stock Flow is a general-purpose stock tracking system: it fits a hardware store,
 - **Stock out** – with stock-out reasons: sale, internal use, waste, return to supplier, other
 - **Stock counts** – count a warehouse (or one category), enter what is on the shelves and complete the count to book the differences as corrections
 - **Concurrency-safe** – stock outs run in a single transaction with row locking, so two users can never take the same last unit
-- **Snapshots** – each stock-out line stores the product name, barcode, unit and price at that moment
+- **Snapshots** – each stock-out line stores the product name, barcode, unit, price and cost at that moment, so later changes never rewrite past reports
 - **Cancellation** – admins can cancel a stock out; items go back to the same warehouse
 - **Audit log** – every stock change is recorded with warehouse, user and note, and shown as a per-product history
 - **Users & roles** – admins add users, change roles, reset passwords and deactivate accounts; staff record stock outs, enter counts and view stock; everyone can change their own password

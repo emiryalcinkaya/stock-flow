@@ -102,6 +102,7 @@ def create_sale(
                     quantity=quantity,
                     unit_price=unit_price,
                     total_price=line_total,
+                    unit_cost=product.cost_price,
                 )
             )
             # Raises when the warehouse doesn't have enough, or the quantity doesn't fit the unit.

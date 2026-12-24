@@ -391,3 +391,34 @@ def test_report_overview(client, admin_headers, cashier_headers, make_product):
     assert report["warehouses"][0]["value"] == 5 * 10 + 3 * 4
     assert report["suppliers"] == [{"supplier_id": supplier["id"], "name": "Acme", "deliveries": 1, "value": 60.0}]
     assert len(report["monthly"]) == 6
+
+
+def test_later_purchases_do_not_change_past_profit(client, admin_headers, make_product):
+    product = make_product(price=10, stock=10, cost_price=4)
+    _sell(client, admin_headers, product["id"], 1)
+
+    def gross_profit():
+        return client.get(f"{API}/reports/overview", headers=admin_headers).json()["totals"]["gross_profit"]
+
+    assert gross_profit() == 6
+
+    # A more expensive delivery raises the cost of future sales only.
+    response = client.post(
+        f"{API}/products/{product['id']}/increase-stock", json={"quantity": 5, "unit_cost": 9}, headers=admin_headers
+    )
+    assert response.json()["cost_price"] == 9
+    assert gross_profit() == 6
+
+    _sell(client, admin_headers, product["id"], 1)
+    assert gross_profit() == 7  # 6 + (10 - 9)
+
+
+def test_sales_without_a_cost_are_left_out_of_the_profit(client, admin_headers, make_product):
+    known = make_product(price=10, cost_price=4)
+    unknown = make_product(price=10)
+    _sell(client, admin_headers, known["id"], 1)
+    _sell(client, admin_headers, unknown["id"], 1)
+
+    totals = client.get(f"{API}/reports/overview", headers=admin_headers).json()["totals"]
+    assert totals["gross_profit"] == 6
+    assert totals["profit_coverage"] == 0.5
