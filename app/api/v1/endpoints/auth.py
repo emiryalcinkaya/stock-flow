@@ -7,7 +7,7 @@ from app.core.rate_limit import LoginRateLimiter
 from app.core.security import DUMMY_PASSWORD_HASH, create_access_token, hash_password, verify_password
 from app.db.models.user import User
 from app.db.session import get_db
-from app.schemas.auth import CurrentUserResponse, LoginRequest, LoginResponse
+from app.schemas.auth import CurrentUserResponse, LoginRequest, LoginResponse, PasswordChangedResponse
 from app.schemas.people import PasswordChange
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -49,7 +49,7 @@ def login(data: LoginRequest, request: Request, db: Session = Depends(get_db)):
     login_limiter.reset(limiter_key)
 
     return {
-        "access_token": create_access_token(str(user.id)),
+        "access_token": create_access_token(str(user.id), user.token_version),
         "token_type": "bearer",
     }
 
@@ -65,17 +65,28 @@ def read_current_user(current_user: User = Depends(get_current_user)):
     )
 
 
-@router.post("/change-password")
+@router.post("/change-password", response_model=PasswordChangedResponse)
 def change_password(
     data: PasswordChange,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    """Change the password and end every session of this user.
+
+    The response carries a new token, so the device that made the change stays signed in.
+    """
     if not verify_password(data.current_password, current_user.hashed_password):
         raise HTTPException(status_code=400, detail="Current password is incorrect")
     if data.new_password == data.current_password:
         raise HTTPException(status_code=400, detail="New password must be different")
 
     current_user.hashed_password = hash_password(data.new_password)
+    # Computed by the database, so two changes at once can't end up on the same version.
+    current_user.token_version = User.token_version + 1
     db.commit()
-    return {"message": "Password updated"}
+    db.refresh(current_user)
+    return {
+        "message": "Password updated",
+        "access_token": create_access_token(str(current_user.id), current_user.token_version),
+        "token_type": "bearer",
+    }
