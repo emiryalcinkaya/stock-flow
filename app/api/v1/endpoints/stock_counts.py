@@ -4,6 +4,7 @@ from decimal import Decimal
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import ADMIN, get_current_user, require_role
@@ -24,6 +25,8 @@ from app.schemas.stock_count import (
 from app.services.stock import change_stock, get_warehouse
 
 logger = logging.getLogger(__name__)
+
+ALREADY_OPEN = "This warehouse already has an open stock count"
 
 router = APIRouter(prefix="/stock-counts", tags=["stock counts"])
 
@@ -65,7 +68,7 @@ def create_stock_count(
         .first()
     )
     if already_open:
-        raise HTTPException(status_code=400, detail="This warehouse already has an open stock count")
+        raise HTTPException(status_code=400, detail=ALREADY_OPEN)
 
     products = db.query(Product).filter(Product.is_active.is_(True))
     if data.category_id is not None:
@@ -91,7 +94,14 @@ def create_stock_count(
         StockCountLine(product_id=p.id, expected_quantity=levels.get(p.id, Decimal("0"))) for p in products
     ]
     db.add(count)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        # Someone else started a count between the check above and this commit.
+        if "uq_stock_counts_one_open_per_warehouse" in str(error.orig):
+            raise HTTPException(status_code=400, detail=ALREADY_OPEN) from None
+        raise
     return _load(db, count.id)
 
 

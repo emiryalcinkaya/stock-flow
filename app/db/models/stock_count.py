@@ -1,4 +1,4 @@
-from sqlalchemy import CheckConstraint, Column, DateTime, ForeignKey, Integer, String
+from sqlalchemy import CheckConstraint, Column, DateTime, ForeignKey, Index, Integer, String, text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -16,6 +16,15 @@ class StockCount(Base):
     """A physical count of one warehouse. Completing it corrects stock to the counted amounts."""
 
     __tablename__ = "stock_counts"
+    __table_args__ = (
+        # At most one open count per warehouse, also when two are started at the same time.
+        Index(
+            "uq_stock_counts_one_open_per_warehouse",
+            "warehouse_id",
+            unique=True,
+            postgresql_where=text("status = 'open'"),
+        ),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     warehouse_id = Column(Integer, ForeignKey("warehouses.id"), nullable=False, index=True)
