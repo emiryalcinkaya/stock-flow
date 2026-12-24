@@ -1,5 +1,10 @@
+import threading
+
+from fastapi.testclient import TestClient
+
 from app.db.models.stock_movement import StockMovement
 from app.db.session import SessionLocal
+from app.main import app
 from tests.conftest import auth_headers
 
 API = "/api/v1"
@@ -228,6 +233,31 @@ def test_count_correction_never_goes_below_zero(client, admin_headers, make_prod
 
     assert _complete(client, admin_headers, count["id"])["difference"] == -6
     assert _level(client, admin_headers, product["id"]) == {"Main Warehouse": 0}
+
+
+def test_simultaneous_starts_open_only_one_count(client, admin_headers, make_product):
+    make_product()
+
+    for _ in range(5):
+        results = []
+        barrier = threading.Barrier(6)
+
+        def start(barrier=barrier, results=results):
+            with TestClient(app) as thread_client:
+                barrier.wait()
+                response = thread_client.post(f"{API}/stock-counts", json={}, headers=admin_headers)
+                results.append(response.status_code)
+
+        threads = [threading.Thread(target=start) for _ in range(6)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+
+        assert sorted(results) == [201, 400, 400, 400, 400, 400]
+        opened = client.get(f"{API}/stock-counts?status=open", headers=admin_headers).json()
+        assert len(opened) == 1
+        client.post(f"{API}/stock-counts/{opened[0]['id']}/cancel", headers=admin_headers)
 
 
 def test_stock_count_by_category_and_cancel(client, admin_headers, make_product):
