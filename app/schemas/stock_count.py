@@ -39,6 +39,7 @@ class StockCountLineResponse(BaseModel):
     unit: Optional[str]
     expected_quantity: float
     counted_quantity: Optional[float]
+    system_quantity: Optional[float]
     difference: Optional[float]
 
     model_config = ConfigDict(from_attributes=True)

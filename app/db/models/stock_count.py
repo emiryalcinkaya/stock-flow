@@ -68,9 +68,12 @@ class StockCountLine(Base):
     id = Column(Integer, primary_key=True)
     stock_count_id = Column(Integer, ForeignKey("stock_counts.id", ondelete="CASCADE"), nullable=False, index=True)
     product_id = Column(Integer, ForeignKey("products.id"), nullable=False)
-    # Quantity in the system when the count started, and when it was completed.
+    # Quantity in the system when the count started.
     expected_quantity = Column(QUANTITY, nullable=False)
     counted_quantity = Column(QUANTITY, nullable=True)
+    # Quantity in the system when counted_quantity was entered. The difference is
+    # measured against this, so stock that moves after counting is left alone.
+    system_quantity = Column(QUANTITY, nullable=True)
     # Filled in on completion: counted - system quantity at that moment.
     difference = Column(QUANTITY, nullable=True)
 

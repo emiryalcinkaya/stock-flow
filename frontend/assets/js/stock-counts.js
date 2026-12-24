@@ -90,10 +90,15 @@ function lineValue(line) {
   return line.counted_quantity ?? "";
 }
 
+// What the system said when the line was counted, or when the count started.
+function systemQuantity(line) {
+  return line.system_quantity ?? line.expected_quantity;
+}
+
 function differenceFor(line) {
   if (line.difference !== null) return line.difference; // final, stored on completion
   const value = lineValue(line);
-  return value === "" ? null : Math.round((Number(value) - line.expected_quantity) * 1000) / 1000;
+  return value === "" ? null : Math.round((Number(value) - systemQuantity(line)) * 1000) / 1000;
 }
 
 function differenceCell(line) {
@@ -129,7 +134,7 @@ function renderLines() {
           <tr>
             <td><strong>${escapeHtml(line.product_name)}</strong></td>
             <td>${escapeHtml(line.product_barcode)}</td>
-            <td>${escapeHtml(formatQuantity(line.expected_quantity, line.unit))}</td>
+            <td>${escapeHtml(formatQuantity(systemQuantity(line), line.unit))}</td>
             <td>${
               editable
                 ? `<input class="input count-input" type="number" min="0" step="${quantityStep(units, line.unit)}"

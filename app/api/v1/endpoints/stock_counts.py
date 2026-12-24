@@ -144,6 +144,14 @@ def save_counted_quantities(
     _ensure_open(count)
 
     lines = {line.product_id: line for line in count.lines}
+    levels = dict(
+        db.query(StockLevel.product_id, StockLevel.quantity)
+        .filter(
+            StockLevel.warehouse_id == count.warehouse_id,
+            StockLevel.product_id.in_([entry.product_id for entry in data.lines]),
+        )
+        .all()
+    )
     for entry in data.lines:
         line = lines.get(entry.product_id)
         if line is None:
@@ -157,6 +165,10 @@ def save_counted_quantities(
                 "so the quantity must be a whole number",
             )
         line.counted_quantity = entry.counted_quantity
+        # Remember what the system said at this moment, to compare against on completion.
+        line.system_quantity = (
+            levels.get(entry.product_id, Decimal("0")) if entry.counted_quantity is not None else None
+        )
 
     db.commit()
     return _load(db, count_id)
@@ -190,10 +202,13 @@ def complete_stock_count(
         for line in counted:
             product = products[line.product_id]
             level = db.get(StockLevel, (product.id, warehouse.id))
-            # Compare against the quantity now, not when the count started: stock may
-            # have moved in the meantime and those movements are already recorded.
             current = Decimal(level.quantity) if level else Decimal("0")
-            difference = Decimal(line.counted_quantity) - current
+            # Compare against the quantity when the product was counted, not now: stock
+            # that moved since then is already recorded and must not be undone.
+            # Lines counted before system_quantity existed fall back to the current quantity.
+            system = Decimal(line.system_quantity) if line.system_quantity is not None else current
+            # A correction can never take more than what is left.
+            difference = max(Decimal(line.counted_quantity) - system, -current)
             line.difference = difference
             if difference != 0:
                 change_stock(
