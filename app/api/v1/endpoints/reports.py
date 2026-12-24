@@ -101,16 +101,15 @@ def report_overview(
         if key in months:
             months[key].update(stock_ins=count, stock_in_value=_num(value))
 
-    # ----- Gross profit (sales of products with a known cost) --------------
+    # ----- Gross profit (sales with a known cost, at the cost when sold) ----
     profit_row = (
         db.query(
             func.coalesce(func.sum(SaleItem.total_price), 0),
-            func.coalesce(func.sum(SaleItem.quantity * Product.cost_price), 0),
+            func.coalesce(func.sum(SaleItem.quantity * SaleItem.unit_cost), 0),
             func.count(SaleItem.id),
         )
         .join(Sale, Sale.id == SaleItem.sale_id)
-        .join(Product, Product.id == SaleItem.product_id)
-        .filter(in_period_sales, Sale.reason == StockOutReason.SALE, Product.cost_price.isnot(None))
+        .filter(in_period_sales, Sale.reason == StockOutReason.SALE, SaleItem.unit_cost.isnot(None))
         .one()
     )
     all_sale_lines = (
@@ -205,7 +204,7 @@ def report_overview(
             "stock_out_value": sum(m["stock_out_value"] for m in months.values()),
             "sales_revenue": sum(m["sales_revenue"] for m in months.values()),
             "gross_profit": _num(revenue_with_cost) - _num(cost_of_sales),
-            # Share of sold lines whose product has a cost price, so the profit is complete.
+            # Share of sold lines with a known cost, so the profit is complete.
             "profit_coverage": (lines_with_cost / all_sale_lines) if all_sale_lines else 1.0,
         },
         "monthly": list(months.values()),

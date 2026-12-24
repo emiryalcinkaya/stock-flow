@@ -9,6 +9,7 @@ class SaleItem(Base):
     __tablename__ = "sale_items"
     __table_args__ = (
         CheckConstraint("quantity > 0", name="ck_sale_items_quantity_positive"),
+        CheckConstraint("unit_cost >= 0", name="ck_sale_items_unit_cost_non_negative"),
     )
 
     id = Column(Integer, primary_key=True, index=True)
@@ -24,6 +25,8 @@ class SaleItem(Base):
     quantity = Column(QUANTITY, nullable=False)
     unit_price = Column(Numeric(10, 2), nullable=False)
     total_price = Column(Numeric(10, 2), nullable=False)
+    # Purchase cost at that moment; empty when the product had no cost price.
+    unit_cost = Column(Numeric(10, 2), nullable=True)
 
     sale = relationship("Sale", back_populates="items")
     product = relationship("Product")
